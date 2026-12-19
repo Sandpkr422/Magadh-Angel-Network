@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magadh Angel Network — Be a MAN.</title>
+
+  <!-- Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0F1419',
+            obsidianLight: '#161D24',
+            ivory: '#FAF8F5',
+            ivoryDark: '#F2EFE9',
+            gold: '#C59B48',
+            goldLight: '#D8B467',
+            goldDark: '#A67E32',
+            slateInk: '#1F2933',
+            mutedInk: '#52606D',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Subtle architectural geometric line motif nodding to Magadh heritage */
+    .heritage-grid {
+      background-image:
+        linear-gradient(to right, rgba(197, 155, 72, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(197, 155, 72, 0.06) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    .heritage-grid-light {
+      background-image:
+        linear-gradient(to right, rgba(15, 20, 25, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 20, 25, 0.04) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* Smooth accordion transition */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s ease;
+    }
+    .accordion-item.open .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-item.open .accordion-icon {
+      transform: rotate(45deg);
+    }
+    .accordion-icon {
+      transition: transform 0.25s ease;
+    }
+
+    /* Subtle focus rings */
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #C59B48;
+      box-shadow: 0 0 0 3px rgba(197, 155, 72, 0.16);
+    }
+
+    /* Fade transition for tab panels */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.3s ease forwards;
+    }
+  </style>
+</head>
+<body class="bg-ivory text-slateInk font-sans antialiased selection:bg-gold/25 selection:text-obsidian">
+
+  <!-- ==================== STICKY NAVBAR ==================== -->
+  <header id="navbar" class="sticky top-0 z-40 w-full bg-obsidian/95 backdrop-blur-md border-b border-gold/20 transition-all">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+      <div class="flex items-center justify-between h-20">
+        <!-- Brand Logo -->
+        <a href="#" class="flex items-center gap-3.5 group">
+          <div class="w-11 h-11 rounded-md border border-gold/70 bg-obsidianLight flex items-center justify-center relative overflow-hidden">
+            <span class="font-serif text-gold font-semibold text-base tracking-wider">MAN</span>
+            <span class="absolute bottom-0 left-0 right-0 h-[2px] bg-gold/60"></span>
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span class="font-serif text-ivory text-lg tracking-wide">Magadh Angel Network</span>
+            <span class="text-[10px] uppercase tracking-[0.22em] text-gold/90 font-medium">Be a M.A.N.</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-ivory/80">
+          <a href="#thesis" class="hover:text-gold transition-colors">Thesis</a>
+          <a href="#how-it-works" class="hover:text-gold transition-colors">How It Works</a>
+          <a href="#focus" class="hover:text-gold transition-colors">Focus</a>
+          <a href="#faq" class="hover:text-gold transition-colors">FAQ</a>
+        </nav>
+
+        <!-- Desktop CTA -->
+        <div class="hidden md:flex items-center gap-3">
+          <button onclick="openApplyModal('angel')" class="px-5 py-2.5 rounded-md bg-gold hover:bg-goldLight text-obsidian font-semibold text-sm tracking-wide transition-all shadow-sm cursor-pointer">
+            Be a MAN
+          </button>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-md border border-gold/30 text-ivory hover:text-gold hover:border-gold transition-colors">
+          <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-obsidianLight border-t border-gold/20 px-5 py-5 space-y-4">
+      <a href="#thesis" class="block text-ivory/85 hover:text-gold py-1.5 text-base font-medium mobile-link">Thesis</a>
+      <a href="#how-it-works" class="block text-ivory/85 hover:text-gold py-1.5 text-base font-medium mobile-link">How It Works</a>
+      <a href="#focus" class="block text-ivory/85 hover:text-gold py-1.5 text-base font-medium mobile-link">Focus</a>
+      <a href="#faq" class="block text-ivory/85 hover:text-gold py-1.5 text-base font-medium mobile-link">FAQ</a>
+      <div class="pt-3 border-t border-ivory/10 flex flex-col gap-3">
+        <button onclick="openApplyModal('angel'); closeMobileMenu();" class="w-full py-3 rounded-md bg-gold text-obsidian font-semibold text-sm tracking-wide">
+          Apply as an Angel
+        </button>
+        <button onclick="openApplyModal('founder'); closeMobileMenu();" class="w-full py-3 rounded-md border border-gold/60 text-gold font-medium text-sm tracking-wide">
+          Pitch Your Startup
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section class="relative bg-obsidian text-ivory heritage-grid overflow-hidden">
+    <!-- Subtle geometric corner motif -->
+    <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full border border-gold/15"></div>
+    <div class="pointer-events-none absolute -top-12 -right-12 w-72 h-72 rounded-full border border-gold/10"></div>
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-20 pb-20 sm:pt-28 sm:pb-24 relative z-10">
+      <div class="max-w-4xl">
+        <!-- Eyebrow Badge -->
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-gold/35 bg-obsidianLight/90 text-[11px] sm:text-xs font-medium tracking-[0.2em] uppercase text-gold mb-8">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+          Est. 2026 &bull; Bihar &amp; Global Diaspora
+        </div>
+
+        <!-- Main Headline -->
+        <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.08] text-ivory">
+          Magadh Angel Network
+        </h1>
+
+        <!-- Bold Tagline Display -->
+        <div class="mt-5 sm:mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+          <p class="font-serif italic text-3xl sm:text-5xl text-gold tracking-wide">
+            “Be a <span class="not-italic font-semibold border-b-2 border-gold/60 pb-0.5">M.A.N.</span>”
+          </p>
+          <span class="text-xs sm:text-sm uppercase tracking-[0.18em] text-ivory/55 font-medium">
+            Magadh Angel Network
+          </span>
+        </div>
+
+        <!-- Subheadline -->
+        <p class="mt-7 text-base sm:text-xl text-ivory/80 font-light leading-relaxed max-w-2xl">
+          A private community of founders, operators, and angel investors backing Bihar &amp; East India’s boldest early innovators — from Patna to Bengaluru, Mumbai, and the global diaspora.
+        </p>
+
+        <!-- Dual CTAs -->
+        <div class="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+          <button onclick="openApplyModal('angel')" class="px-8 py-4 rounded-md bg-gold hover:bg-goldLight text-obsidian font-semibold text-sm sm:text-base tracking-wide transition-all shadow-lg shadow-gold/10 cursor-pointer">
+            Apply as an Angel
+          </button>
+          <button onclick="openApplyModal('founder')" class="px-8 py-4 rounded-md border border-ivory/35 hover:border-gold hover:text-gold text-ivory font-medium text-sm sm:text-base tracking-wide transition-all cursor-pointer">
+            Pitch Your Startup
+          </button>
+        </div>
+      </div>
+
+      <!-- Metrics Strip -->
+      <div class="mt-16 sm:mt-20 pt-10 border-t border-ivory/15 grid grid-cols-2 lg:grid-cols-4 gap-8">
+        <div>
+          <p class="font-serif text-2xl sm:text-3xl text-gold">₹5L – ₹25L</p>
+          <p class="mt-1.5 text-xs sm:text-sm text-ivory/65 uppercase tracking-wider">Target Syndicate Size</p>
+        </div>
+        <div>
+          <p class="font-serif text-2xl sm:text-3xl text-ivory">Direct</p>
+          <p class="mt-1.5 text-xs sm:text-sm text-ivory/65 uppercase tracking-wider">Cap-Table Investing</p>
+        </div>
+        <div>
+          <p class="font-serif text-2xl sm:text-3xl text-ivory">Pre-Seed</p>
+          <p class="mt-1.5 text-xs sm:text-sm text-ivory/65 uppercase tracking-wider">MVP &amp; Early Traction</p>
+        </div>
+        <div>
+          <p class="font-serif text-2xl sm:text-3xl text-ivory">Diaspora + Local</p>
+          <p class="mt-1.5 text-xs sm:text-sm text-ivory/65 uppercase tracking-wider">Angel Network</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== THE THESIS SECTION ==================== -->
+  <section id="thesis" class="bg-ivory py-20 sm:py-28 border-b border-obsidian/10 heritage-grid-light">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+        <div class="max-w-2xl">
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-goldDark mb-3">Our Thesis</p>
+          <h2 class="font-serif text-3xl sm:text-5xl text-obsidian leading-tight">
+            Why Magadh, Why Now
+          </h2>
+        </div>
+        <p class="text-mutedInk max-w-md text-sm sm:text-base leading-relaxed">
+          Capital is abundant in Tier-1 metro bubbles, yet resilient builders across Bihar and East India remain deeply underfunded. We bridge conviction, mentorship, and first cheques.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Column 1 -->
+        <div class="bg-white/90 border border-obsidian/10 rounded-lg p-8 hover:border-gold/60 transition-colors">
+          <span class="font-serif text-gold text-sm tracking-widest">01</span>
+          <div class="w-10 h-[1px] bg-gold my-4"></div>
+          <h3 class="font-serif text-2xl text-obsidian mb-3">Untapped Builder Grit</h3>
+          <p class="text-mutedInk text-sm sm:text-[15px] leading-relaxed">
+            Founders from Tier-2 and Tier-3 roots operate with extraordinary frugality and resilience. When they build, they chase real cash flow, durable distribution, and capital efficiency from day one.
+          </p>
+        </div>
+
+        <!-- Column 2 -->
+        <div class="bg-white/90 border border-obsidian/10 rounded-lg p-8 hover:border-gold/60 transition-colors">
+          <span class="font-serif text-gold text-sm tracking-widest">02</span>
+          <div class="w-10 h-[1px] bg-gold my-4"></div>
+          <h3 class="font-serif text-2xl text-obsidian mb-3">Diaspora Capital, Local Roots</h3>
+          <p class="text-mutedInk text-sm sm:text-[15px] leading-relaxed">
+            We unite Bihari founders, engineers, doctors, and operators across Bengaluru, Mumbai, NCR, and abroad with respected local business leaders who open doors on the ground.
+          </p>
+        </div>
+
+        <!-- Column 3 -->
+        <div class="bg-white/90 border border-obsidian/10 rounded-lg p-8 hover:border-gold/60 transition-colors">
+          <span class="font-serif text-gold text-sm tracking-widest">03</span>
+          <div class="w-10 h-[1px] bg-gold my-4"></div>
+          <h3 class="font-serif text-2xl text-obsidian mb-3">Zero-Fluff Conviction</h3>
+          <p class="text-mutedInk text-sm sm:text-[15px] leading-relaxed">
+            No bloated committees or endless pitch decks. We prioritize working MVPs, honest unit economics, direct founder feedback, and fast decisions so builders can return to building.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HOW IT WORKS (INTERACTIVE TABS) ==================== -->
+  <section id="how-it-works" class="bg-obsidian text-ivory py-20 sm:py-28">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-gold mb-3">Process</p>
+          <h2 class="font-serif text-3xl sm:text-5xl text-ivory">How It Works</h2>
+        </div>
+
+        <!-- Smooth Tab Switcher -->
+        <div class="inline-flex p-1.5 rounded-lg bg-obsidianLight border border-gold/25 self-start">
+          <button
+            id="tab-btn-angels"
+            onclick="switchProcessTab('angels')"
+            class="px-5 py-2.5 rounded-md text-sm font-semibold transition-all bg-gold text-obsidian cursor-pointer"
+          >
+            For Angels
+          </button>
+          <button
+            id="tab-btn-founders"
+            onclick="switchProcessTab('founders')"
+            class="px-5 py-2.5 rounded-md text-sm font-medium transition-all text-ivory/75 hover:text-ivory cursor-pointer"
+          >
+            For Founders
+          </button>
+        </div>
+      </div>
+
+      <!-- For Angels Panel -->
+      <div id="panel-angels" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-fade">
+        <div class="border border-ivory/15 rounded-lg p-7 bg-obsidianLight/70 hover:border-gold/50 transition-colors">
+          <span class="font-serif text-3xl text-gold/90">01</span>
+          <h3 class="font-serif text-xl text-ivory mt-4 mb-2">Join the Curated Circle</h3>
+          <p class="text-sm text-ivory/70 leading-relaxed">
+            Apply with your background and annual ticket intent. No upfront capital is locked into a pooled fund.
+          </p>
+        </div>
+        <div class="border border-ivory/15 rounded-lg p-7 bg-obsidianLight/70 hover:border-gold/50 transition-colors">
+          <span class="font-serif text-3xl text-gold/90">02</span>
+          <h3 class="font-serif text-xl text-ivory mt-4 mb-2">Attend 60-Min Pitch Nights</h3>
+          <p class="text-sm text-ivory/70 leading-relaxed">
+            Join focused virtual demo sessions featuring 2–3 pre-vetted early startups with real MVPs and sharp founders.
+          </p>
+        </div>
+        <div class="border border-ivory/15 rounded-lg p-7 bg-obsidianLight/70 hover:border-gold/50 transition-colors">
+          <span class="font-serif text-3xl text-gold/90">03</span>
+          <h3 class="font-serif text-xl text-ivory mt-4 mb-2">Diligence Together</h3>
+          <p class="text-sm text-ivory/70 leading-relaxed">
+            Evaluate markets, tech, and unit economics alongside doctors, engineers, and operators inside the circle.
+          </p>
+        </div>
+        <div class="border border-ivory/15 rounded-lg p-7 bg-obsidianLight/70 hover:border-gold/50 transition-colors">
+          <span class="font-serif text-3xl text-gold/90">04</span>
+          <h3 class="font-serif text-xl text-ivory mt-4 mb-2">Invest Directly on Cap Table</h3>
+          <p class="text-sm text-ivory/70 leading-relaxed">
+            Back deals at your own discretion by investing directly with the startup—full transparency, zero fund lock-in.
+          </p>
+        </div>
+      </div>
+
+      <!-- For Founders Panel -->
+      <div id="panel-founders" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-fade">
+        <div class="border border-ivory/15 rounded-lg p-7 bg-obsidianLight/70 hover:border-gold/50 transition-colors">
+          <span class="font-serif text-3xl text-gold/90">01</span>
+          <h3 class="font-serif text-xl text-ivory mt-4 mb-2">Submit Your MVP</h3>
+          <p class="text-sm text-ivory/70 leading-relaxed">
+            Share a concise pitch, product link or demo, and early traction. We value working products over polished slides.
+          </p>
+        </div>
+        <div class="border border-ivory/15 rounded-lg p-7 bg-obsidianLight/70 hover:border-gold/50 transition-colors">
+          <span class="font-serif text-3xl text-gold/90">02</span>
+          <h3 class="font-serif text-xl text-ivory mt-4 mb-2">Operator Screening</h3>
+          <p class="text-sm text-ivory/70 leading-relaxed">
+            Have a candid 20-minute call with experienced operators to sharpen your story, metrics, and raise strategy.
+          </p>
+        </div>
+        <div class="border border-ivory/15 rounded-lg p-7 bg-obsidianLight/70 hover:border-gold/50 transition-colors">
+          <span class="font-serif text-3xl text-gold/90">03</span>
+          <h3 class="font-serif text-xl text-ivory mt-4 mb-2">Live Demo Session</h3>
+          <p class="text-sm text-ivory/70 leading-relaxed">
+            Pitch directly to our circle of angels—diaspora operators and local business leaders who can help beyond capital.
+          </p>
+        </div>
+        <div class="border border-ivory/15 rounded-lg p-7 bg-obsidianLight/70 hover:border-gold/50 transition-colors">
+          <span class="font-serif text-3xl text-gold/90">04</span>
+          <h3 class="font-serif text-xl text-ivory mt-4 mb-2">Fast, Transparent Decisions</h3>
+          <p class="text-sm text-ivory/70 leading-relaxed">
+            Receive clear yes/no conviction, actionable feedback, and direct introductions to interested angels within weeks.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOCUS AREAS ==================== -->
+  <section id="focus" class="bg-ivory py-20 sm:py-28 border-b border-obsidian/10">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+      <div class="max-w-2xl mb-14">
+        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-goldDark mb-3">Investment Focus</p>
+        <h2 class="font-serif text-3xl sm:text-5xl text-obsidian">Sectors We Back</h2>
+        <p class="mt-4 text-mutedInk text-sm sm:text-base leading-relaxed">
+          Sector-agnostic at heart, with high conviction around four pillars where regional insight and technical execution create unfair advantages.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white border border-obsidian/10 rounded-lg p-7 hover:border-gold/70 hover:-translate-y-0.5 transition-all">
+          <div class="w-10 h-10 rounded-md bg-obsidian text-gold flex items-center justify-center mb-5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+            </svg>
+          </div>
+          <h3 class="font-serif text-xl text-obsidian mb-2">AI &amp; Applied SaaS</h3>
+          <p class="text-sm text-mutedInk leading-relaxed">
+            Vertical workflow automation, developer tools, and AI-native software solving real SMB and enterprise bottlenecks.
+          </p>
+        </div>
+
+        <div class="bg-white border border-obsidian/10 rounded-lg p-7 hover:border-gold/70 hover:-translate-y-0.5 transition-all">
+          <div class="w-10 h-10 rounded-md bg-obsidian text-gold flex items-center justify-center mb-5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+            </svg>
+          </div>
+          <h3 class="font-serif text-xl text-obsidian mb-2">Preventive Health &amp; MedTech</h3>
+          <p class="text-sm text-mutedInk leading-relaxed">
+            Affordable diagnostics, clinic digitization, and preventive care platforms designed for India’s Tier-2+ healthcare gap.
+          </p>
+        </div>
+
+        <div class="bg-white border border-obsidian/10 rounded-lg p-7 hover:border-gold/70 hover:-translate-y-0.5 transition-all">
+          <div class="w-10 h-10 rounded-md bg-obsidian text-gold flex items-center justify-center mb-5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+            </svg>
+          </div>
+          <h3 class="font-serif text-xl text-obsidian mb-2">Bharat Supply Chain &amp; Logistics</h3>
+          <p class="text-sm text-mutedInk leading-relaxed">
+            B2B commerce, agri-supply efficiency, cold-chain, and regional distribution infrastructure moving real goods smarter.
+          </p>
+        </div>
+
+        <div class="bg-white border border-obsidian/10 rounded-lg p-7 hover:border-gold/70 hover:-translate-y-0.5 transition-all">
+          <div class="w-10 h-10 rounded-md bg-obsidian text-gold flex items-center justify-center mb-5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" />
+            </svg>
+          </div>
+          <h3 class="font-serif text-xl text-obsidian mb-2">Consumer &amp; EdTech</h3>
+          <p class="text-sm text-mutedInk leading-relaxed">
+            Outcome-driven skilling, vernacular learning, and high-trust consumer brands built for the next 500 million Indians.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INLINE APPLICATION SECTION ==================== -->
+  <section id="apply" class="bg-obsidian text-ivory py-20 sm:py-28 heritage-grid">
+    <div class="max-w-4xl mx-auto px-5 sm:px-8">
+      <div class="text-center mb-10">
+        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-gold mb-3">Join the Network</p>
+        <h2 class="font-serif text-3xl sm:text-5xl text-ivory">Step Into the Circle</h2>
+        <p class="mt-3 text-ivory/70 text-sm sm:text-base max-w-xl mx-auto">
+          Whether you are writing early conviction cheques or building something bold, we’d love to hear from you.
+        </p>
+      </div>
+
+      <!-- Form Card Container -->
+      <div class="bg-ivory text-slateInk rounded-xl p-6 sm:p-10 shadow-2xl border border-gold/30" id="inline-form-mount">
+        <!-- Populated cleanly via JS so Inline & Modal share identical logic -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FAQ ACCORDION ==================== -->
+  <section id="faq" class="bg-ivory py-20 sm:py-28 border-t border-obsidian/10">
+    <div class="max-w-4xl mx-auto px-5 sm:px-8">
+      <div class="text-center mb-14">
+        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-goldDark mb-3">FAQ</p>
+        <h2 class="font-serif text-3xl sm:text-5xl text-obsidian">Common Questions</h2>
+      </div>
+
+      <div class="space-y-4">
+        <!-- FAQ 1 -->
+        <div class="accordion-item bg-white border border-obsidian/10 rounded-lg open">
+          <button class="accordion-trigger w-full flex items-center justify-between text-left px-6 py-5 font-serif text-lg sm:text-xl text-obsidian cursor-pointer">
+            <span>What does “Be a MAN” stand for?</span>
+            <span class="accordion-icon text-gold text-2xl font-light ml-4 leading-none">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner px-6 pb-5 text-sm sm:text-[15px] text-mutedInk leading-relaxed">
+              It stands for <strong>Magadh Angel Network</strong> — our signature call to action for founders, operators, and investors ready to back bold early innovators with conviction, mentorship, and first cheques.
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="accordion-item bg-white border border-obsidian/10 rounded-lg">
+          <button class="accordion-trigger w-full flex items-center justify-between text-left px-6 py-5 font-serif text-lg sm:text-xl text-obsidian cursor-pointer">
+            <span>Do you pool investor money into a fund?</span>
+            <span class="accordion-icon text-gold text-2xl font-light ml-4 leading-none">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner px-6 pb-5 text-sm sm:text-[15px] text-mutedInk leading-relaxed">
+              No. We operate strictly as a private deal-sourcing and matchmaking community. Angels evaluate opportunities together and invest directly onto startup cap tables at their own discretion, with zero pooled fund lock-in.
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="accordion-item bg-white border border-obsidian/10 rounded-lg">
+          <button class="accordion-trigger w-full flex items-center justify-between text-left px-6 py-5 font-serif text-lg sm:text-xl text-obsidian cursor-pointer">
+            <span>Who is eligible to join as an angel?</span>
+            <span class="accordion-icon text-gold text-2xl font-light ml-4 leading-none">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner px-6 pb-5 text-sm sm:text-[15px] text-mutedInk leading-relaxed">
+              Founders, senior operators, doctors, engineers, professionals, and local business owners — both in Bihar and across the global diaspora — who understand and are comfortable with high-risk, long-horizon pre-seed equity.
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="accordion-item bg-white border border-obsidian/10 rounded-lg">
+          <button class="accordion-trigger w-full flex items-center justify-between text-left px-6 py-5 font-serif text-lg sm:text-xl text-obsidian cursor-pointer">
+            <span>Do startups have to be registered in Bihar?</span>
+            <span class="accordion-icon text-gold text-2xl font-light ml-4 leading-none">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner px-6 pb-5 text-sm sm:text-[15px] text-mutedInk leading-relaxed">
+              Not strictly, though we prioritize founders with roots in Bihar/East India or teams building high-impact solutions tailored for Bharat and Tier-2+ markets regardless of where the entity is incorporated.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-obsidian text-ivory border-t border-gold/25">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-16">
+      <div class="flex flex-col md:flex-row justify-between gap-10 pb-10 border-b border-ivory/10">
+        <!-- Brand -->
+        <div class="max-w-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-md border border-gold/70 bg-obsidianLight flex items-center justify-center">
+              <span class="font-serif text-gold font-semibold text-sm tracking-wider">MAN</span>
+            </div>
+            <div>
+              <p class="font-serif text-lg text-ivory">Magadh Angel Network</p>
+              <p class="font-serif italic text-gold text-sm">Be a MAN.</p>
+            </div>
+          </div>
+          <p class="mt-4 text-sm text-ivory/65 leading-relaxed">
+            A private community uniting Bihar’s diaspora operators and local leaders to back early innovators building for India and the world.
+          </p>
+        </div>
+
+        <!-- Quick Links & Contact -->
+        <div class="flex flex-wrap gap-12 sm:gap-20 text-sm">
+          <div>
+            <p class="text-xs uppercase tracking-[0.2em] text-gold mb-4 font-semibold">Navigate</p>
+            <ul class="space-y-2.5 text-ivory/75">
+              <li><a href="#thesis" class="hover:text-gold transition-colors">Our Thesis</a></li>
+              <li><a href="#how-it-works" class="hover:text-gold transition-colors">How It Works</a></li>
+              <li><a href="#focus" class="hover:text-gold transition-colors">Focus Areas</a></li>
+              <li><a href="#faq" class="hover:text-gold transition-colors">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-[0.2em] text-gold mb-4 font-semibold">Connect</p>
+            <ul class="space-y-2.5 text-ivory/75">
+              <li><a href="mailto:hello@magadhangelnetwork.com" class="hover:text-gold transition-colors">hello@magadhangelnetwork.com</a></li>
+              <li class="text-ivory/50">Patna, Bihar &bull; Global Diaspora</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legal Disclaimer -->
+      <div class="pt-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <p class="text-[11px] sm:text-xs text-ivory/50 leading-relaxed max-w-3xl">
+          Disclaimer: Magadh Angel Network is a private deal-sourcing and investor community, not a SEBI-registered Alternative Investment Fund (AIF) or investment advisor. All investments are made directly between individual investors and startups at their own risk and discretion.
+        </p>
+        <p class="text-xs text-ivory/45 whitespace-nowrap">
+          &copy; 2026 Magadh Angel Network.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION MODAL ==================== -->
+  <div id="apply-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-obsidian/80 backdrop-blur-sm">
+    <div class="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-ivory text-slateInk rounded-xl p-6 sm:p-8 shadow-2xl border border-gold/40">
+      <button onclick="closeApplyModal()" aria-label="Close modal" class="absolute top-4 right-4 w-9 h-9 rounded-full border border-obsidian/15 flex items-center justify-center text-mutedInk hover:text-obsidian hover:border-obsidian/40 transition-colors cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <div id="modal-form-mount"></div>
+    </div>
+  </div>
+
+  <!-- ==================== INTERACTIVE LOGIC ==================== -->
+  <script>
+    // --- Mobile Menu ---
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuIconOpen = document.getElementById('menu-icon-open');
+    const menuIconClose = document.getElementById('menu-icon-close');
+
+    function closeMobileMenu() {
+      mobileMenu.classList.add('hidden');
+      menuIconOpen.classList.remove('hidden');
+      menuIconClose.classList.add('hidden');
+    }
+
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      if (isHidden) {
+        mobileMenu.classList.remove('hidden');
+        menuIconOpen.classList.add('hidden');
+        menuIconClose.classList.remove('hidden');
+      } else {
+        closeMobileMenu();
+      }
+    });
+
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', closeMobileMenu);
+    });
+
+    // --- How It Works Tabs ---
+    function switchProcessTab(tab) {
+      const btnAngels = document.getElementById('tab-btn-angels');
+      const btnFounders = document.getElementById('tab-btn-founders');
+      const panelAngels = document.getElementById('panel-angels');
+      const panelFounders = document.getElementById('panel-founders');
+
+      if (tab === 'angels') {
+        btnAngels.className = 'px-5 py-2.5 rounded-md text-sm font-semibold transition-all bg-gold text-obsidian cursor-pointer';
+        btnFounders.className = 'px-5 py-2.5 rounded-md text-sm font-medium transition-all text-ivory/75 hover:text-ivory cursor-pointer';
+        panelAngels.classList.remove('hidden');
+        panelAngels.classList.add('grid');
+        panelFounders.classList.add('hidden');
+        panelFounders.classList.remove('grid');
+      } else {
+        btnFounders.className = 'px-5 py-2.5 rounded-md text-sm font-semibold transition-all bg-gold text-obsidian cursor-pointer';
+        btnAngels.className = 'px-5 py-2.5 rounded-md text-sm font-medium transition-all text-ivory/75 hover:text-ivory cursor-pointer';
+        panelFounders.classList.remove('hidden');
+        panelFounders.classList.add('grid');
+        panelAngels.classList.add('hidden');
+        panelAngels.classList.remove('grid');
+      }
+    }
+
+    // --- FAQ Accordion ---
+    document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.parentElement;
+        const isOpen = item.classList.contains('open');
+        document.querySelectorAll('.accordion-item').forEach(el => el.classList.remove('open'));
+        if (!isOpen) item.classList.add('open');
+      });
+    });
+
+    // --- Reusable Dual-Track Application Form ---
+    function buildApplicationHTML(prefix, activeTab = 'angel') {
+      const angelActive = activeTab === 'angel';
+      return `
+        <div class="flex p-1 rounded-lg bg-ivoryDark border border-obsidian/10 mb-7">
+          <button type="button" onclick="switchFormTab('${prefix}', 'angel')"
+            id="${prefix}-tab-angel"
+            class="flex-1 py-2.5 px-4 rounded-md text-sm font-semibold transition-all cursor-pointer ${angelActive ? 'bg-obsidian text-gold shadow-sm' : 'text-mutedInk hover:text-obsidian'}">
+            Angel Investor
+          </button>
+          <button type="button" onclick="switchFormTab('${prefix}', 'founder')"
+            id="${prefix}-tab-founder"
+            class="flex-1 py-2.5 px-4 rounded-md text-sm font-semibold transition-all cursor-pointer ${!angelActive ? 'bg-obsidian text-gold shadow-sm' : 'text-mutedInk hover:text-obsidian'}">
+            Founder Pitch
+          </button>
+        </div>
+
+        <!-- Angel Form -->
+        <form id="${prefix}-form-angel" onsubmit="handleFormSubmit(event, '${prefix}', 'angel')" class="${angelActive ? 'block' : 'hidden'} space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Full Name *</label>
+              <input name="fullName" required type="text" placeholder="e.g. Ankit Kumar" class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Email *</label>
+              <input name="email" required type="email" placeholder="you@domain.com" class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Current City *</label>
+              <input name="city" required type="text" placeholder="Bengaluru / Patna / London" class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">LinkedIn URL *</label>
+              <input name="linkedin" required type="url" placeholder="https://linkedin.com/in/..." class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Role / Background *</label>
+              <input name="role" required type="text" placeholder="Founder, Doctor, Eng. Lead..." class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Annual Ticket Intent *</label>
+              <select name="ticket" required class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm">
+                <option value="">Select range</option>
+                <option value="₹1L – ₹3L">₹1L – ₹3L</option>
+                <option value="₹3L – ₹5L">₹3L – ₹5L</option>
+                <option value="₹5L – ₹10L">₹5L – ₹10L</option>
+                <option value="₹10L+">₹10L+</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Optional Note</label>
+            <textarea name="note" rows="3" placeholder="Sectors of interest, roots in Bihar, or how you'd like to help founders..." class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-md bg-obsidian hover:bg-obsidianLight text-gold font-semibold text-sm tracking-wide transition-all cursor-pointer">
+            Submit Angel Application
+          </button>
+        </form>
+
+        <!-- Founder Form -->
+        <form id="${prefix}-form-founder" onsubmit="handleFormSubmit(event, '${prefix}', 'founder')" class="${!angelActive ? 'block' : 'hidden'} space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Founder Name *</label>
+              <input name="founderName" required type="text" placeholder="Your full name" class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Email *</label>
+              <input name="email" required type="email" placeholder="founder@startup.com" class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Startup Name *</label>
+              <input name="startupName" required type="text" placeholder="Company / Project name" class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">City / HQ *</label>
+              <input name="city" required type="text" placeholder="Patna / Bengaluru / Mumbai / Remote" class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Stage *</label>
+              <select name="stage" required class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm">
+                <option value="">Select stage</option>
+                <option value="Working MVP">Working MVP</option>
+                <option value="Early Revenue">Early Revenue</option>
+                <option value="Pre-Revenue Prototype">Pre-Revenue Prototype</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Pitch Deck / Demo Link *</label>
+              <input name="deck" required type="url" placeholder="https://..." class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">2-Line Pitch *</label>
+            <textarea name="pitch" required rows="3" placeholder="What problem are you solving, who pays for it, and what traction do you have?" class="w-full px-4 py-2.5 rounded-md border border-obsidian/20 bg-white text-sm"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-md bg-gold hover:bg-goldLight text-obsidian font-semibold text-sm tracking-wide transition-all cursor-pointer">
+            Submit Startup Pitch
+          </button>
+        </form>
+
+        <!-- Confirmation State -->
+        <div id="${prefix}-confirmation" class="hidden text-center py-8 animate-fade">
+          <div class="w-14 h-14 mx-auto rounded-full bg-obsidian text-gold flex items-center justify-center mb-5">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h3 class="font-serif text-2xl sm:text-3xl text-obsidian mb-2" id="${prefix}-confirm-title">Application Received</h3>
+          <p class="text-sm sm:text-base text-mutedInk max-w-md mx-auto leading-relaxed mb-6" id="${prefix}-confirm-text"></p>
+          <button type="button" onclick="resetForm('${prefix}')" class="px-6 py-2.5 rounded-md border border-obsidian/25 text-sm font-medium text-obsidian hover:border-gold hover:text-goldDark transition-colors cursor-pointer">
+            Submit Another Entry
+          </button>
+        </div>
+      `;
+    }
+
+    function switchFormTab(prefix, tab) {
+      const btnAngel = document.getElementById(`${prefix}-tab-angel`);
+      const btnFounder = document.getElementById(`${prefix}-tab-founder`);
+      const formAngel = document.getElementById(`${prefix}-form-angel`);
+      const formFounder = document.getElementById(`${prefix}-form-founder`);
+      const confirmation = document.getElementById(`${prefix}-confirmation`);
+
+      confirmation.classList.add('hidden');
+
+      if (tab === 'angel') {
+        btnAngel.className = 'flex-1 py-2.5 px-4 rounded-md text-sm font-semibold transition-all cursor-pointer bg-obsidian text-gold shadow-sm';
+        btnFounder.className = 'flex-1 py-2.5 px-4 rounded-md text-sm font-semibold transition-all cursor-pointer text-mutedInk hover:text-obsidian';
+        formAngel.classList.remove('hidden');
+        formFounder.classList.add('hidden');
+      } else {
+        btnFounder.className = 'flex-1 py-2.5 px-4 rounded-md text-sm font-semibold transition-all cursor-pointer bg-obsidian text-gold shadow-sm';
+        btnAngel.className = 'flex-1 py-2.5 px-4 rounded-md text-sm font-semibold transition-all cursor-pointer text-mutedInk hover:text-obsidian';
+        formFounder.classList.remove('hidden');
+        formAngel.classList.add('hidden');
+      }
+    }
+
+    function handleFormSubmit(event, prefix, type) {
+      event.preventDefault();
+      const form = event.target;
+      const name = type === 'angel' ? form.fullName.value.trim() : form.founderName.value.trim();
+
+      document.getElementById(`${prefix}-form-angel`).classList.add('hidden');
+      document.getElementById(`${prefix}-form-founder`).classList.add('hidden');
+
+      const confirmBox = document.getElementById(`${prefix}-confirmation`);
+      const title = document.getElementById(`${prefix}-confirm-title`);
+      const text = document.getElementById(`${prefix}-confirm-text`);
+
+      if (type === 'angel') {
+        title.textContent = `Welcome, ${name}.`;
+        text.textContent = 'Your angel investor application for Magadh Angel Network has been received. Our founding team will review your profile and reach out shortly. Be a MAN.';
+      } else {
+        title.textContent = `Pitch Received, ${name}.`;
+        text.textContent = 'Thank you for sharing your startup with Magadh Angel Network. Our operator screening team will review your submission and respond with next steps.';
+      }
+
+      confirmBox.classList.remove('hidden');
+      form.reset();
+    }
+
+    function resetForm(prefix) {
+      switchFormTab(prefix, 'angel');
+    }
+
+    // Mount inline form on load
+    document.getElementById('inline-form-mount').innerHTML = buildApplicationHTML('inline', 'angel');
+
+    // --- Modal Controls ---
+    const modal = document.getElementById('apply-modal');
+    const modalMount = document.getElementById('modal-form-mount');
+
+    function openApplyModal(tab = 'angel') {
+      modalMount.innerHTML = `
+        <div class="mb-5 pr-8">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-goldDark">Magadh Angel Network</p>
+          <h3 class="font-serif text-2xl sm:text-3xl text-obsidian mt-1">Be a MAN.</h3>
+        </div>
+        ${buildApplicationHTML('modal', tab)}
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeApplyModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeApplyModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeApplyModal();
+      }
+    });
+  </script>
+</body>
+</html>
